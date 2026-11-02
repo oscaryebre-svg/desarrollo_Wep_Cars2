@@ -45,10 +45,8 @@ games-cars/
 │   │   └── estante.ts
 │   └── utils/http.ts           # validación, ids y errores comunes
 ├── pruebas/
-│   ├── pruebas-api.sh          # 64 comprobaciones del API
-│   ├── capturas.sh             # ejecuta cada sección y guarda la transcripción
-│   └── evidencias.sh           # captura la ventana de Konsole con Spectacle
-└── evidencias/                 # Capturas de la API en ventana completa
+│   └── pruebas-api.sh          # 64 comprobaciones del API
+└── evidencias/                 # Capturas de Insomnia en ventana completa
 ```
 
 ## Puesta en marcha
@@ -223,23 +221,18 @@ bash pruebas/pruebas-api.sh
 
 El script recorre los seis recursos y comprueba códigos HTTP, búsquedas, borrado lógico, restauración, relaciones anidadas y la N:M `games` ↔ `CAR` (64 comprobaciones).
 
-Las capturas de `evidencias/` son de la ventana completa de Konsole y se tomaron con Spectacle mientras la API respondía. Para regenerarlas en una sesión de KDE:
+Las capturas de `evidencias/` se tomaron desde **Insomnia 13.3.0** (Scratch Pad), con la API en `http://localhost:3000` y la base recién importada. Cada imagen es la ventana completa de Insomnia: a la izquierda la colección de peticiones, arriba el método y la URL, y a la derecha la respuesta del API. En las peticiones de alta y edición se muestra la pestaña **Body** con el JSON enviado.
 
-```bash
-bash pruebas/evidencias.sh        # todas las secciones
-bash pruebas/evidencias.sh 2      # solo una sección
-```
-
-El script abre Konsole, ejecuta `pruebas/capturas.sh` contra la API y guarda la imagen en `evidencias/`. Necesita `konsole`, `spectacle`, `jq` y `curl`.
-
-Las imágenes muestran las respuestas reales del API:
-
-1. `evidencia-1-api-games.png`: estado del servicio y catálogo `games`.
-2. `evidencia-2-crud-games.png`: POST, PUT, DELETE y PATCH sobre `games`, con los datos en el body.
-3. `evidencia-3-crud-categories.png`: CRUD del catálogo `categories`.
-4. `evidencia-4-crud-tracks-features.png`: CRUD de `tracks` y `features`.
-5. `evidencia-5-vista-estante-validaciones.png`: vista `estante` y respuestas 400/404.
-6. `evidencia-6-cars-nm.png`: CRUD de `cars` y relación N:M `games` ↔ `CAR`.
-7. `evidencia-7-typescript-typeorm.png`: compilación de TypeScript y módulos del proyecto.
+1. `evidencia-1-api-games.png`: GET del catálogo `games` con la categoría calculada.
+2. `evidencia-2-crud-games-crear.png`: POST de un juego con pistas y características en el body (201).
+3. `evidencia-3-crud-games-actualizar.png`: PUT del juego creado (200).
+4. `evidencia-4-crud-games-eliminar.png`: DELETE lógico del juego (200).
+5. `evidencia-5-crud-games-restaurar.png`: PATCH para restaurar el juego (200).
+6. `evidencia-6-crud-categories.png`: POST del catálogo `categories` (201).
+7. `evidencia-7-crud-tracks.png`: POST del catálogo `tracks` (201).
+8. `evidencia-8-crud-features.png`: POST del catálogo `features` (201).
+9. `evidencia-9-cars-nm.png`: vinculación de un auto al juego, relación N:M `games` ↔ `CAR` (201).
+10. `evidencia-10-vista-estante.png`: GET de la vista `estante` (200).
+11. `evidencia-11-validacion.png`: POST sin campos obligatorios (400).
 
 `evidencias/resumen-pruebas.txt` resume la importación del dump y las pruebas ejecutadas.

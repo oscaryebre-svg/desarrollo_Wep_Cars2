@@ -1,7 +1,7 @@
 ============================================================================
  games-cars · Resumen de pruebas
- Fecha: 2026-10-28
- Entorno: Node.js 26.11.1 · TypeScript 6.0.3 · TypeORM 1.1.2 ·
+ Fecha: 2026-11-01
+ Entorno: Node.js 26.12.1 · TypeScript 6.0.3 · TypeORM 1.1.2 ·
           Express 4.22 · MariaDB 13.0.2
 ============================================================================
 
@@ -15,6 +15,8 @@ BASE DE DATOS
        GAMES-FEATURES ... 25 filas
        CAR .............. 15 filas
        GAME-CARS ........ 15 filas
+       USER ............. 3 filas
+       USER-GAMES ....... 4 filas
        estante (vista) .. 5 filas
 [OK] El dump no fija DEFINER en la vista: se puede importar con cualquier
      usuario que tenga permisos sobre la base.
@@ -37,6 +39,7 @@ CATÁLOGO CON CRUD COMPLETO
 [OK] features   GET /, /todos, /:id, POST, PUT, DELETE y PATCH
 [OK] cars       GET /, /todos, /:id, búsquedas, POST, PUT, DELETE y PATCH
 [OK] estante    GET / (vista de solo lectura)
+[OK] Los datos de alta y edición (POST y PUT) viajan en el body JSON.
 
 BORRADO LÓGICO Y RESTAURACIÓN
 ------------------------------------------------------------------------------
@@ -73,7 +76,8 @@ RESULTADO
 
 EVIDENCIAS
 ------------------------------------------------------------------------------
-Las capturas de evidencias/ se generaron con respuestas reales del API:
+Las capturas de evidencias/ son de la ventana completa de Konsole, tomadas
+con Spectacle mientras el API respondía:
   1. evidencia-1-api-games.png ............... estado y catálogo games
   2. evidencia-2-crud-games.png .............. POST, PUT, DELETE, PATCH
   3. evidencia-3-crud-categories.png ......... CRUD de categories

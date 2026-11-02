@@ -46,9 +46,9 @@ games-cars/
 │   └── utils/http.ts           # validación, ids y errores comunes
 ├── pruebas/
 │   ├── pruebas-api.sh          # 64 comprobaciones del API
-│   ├── capturas.sh             # genera la transcripción de las evidencias
-│   └── render_evidencias.py    # convierte esa transcripción en PNG
-└── evidencias/                 # Capturas del API funcionando
+│   ├── capturas.sh             # ejecuta cada sección y guarda la transcripción
+│   └── evidencias.sh           # captura la ventana de Konsole con Spectacle
+└── evidencias/                 # Capturas de la API en ventana completa
 ```
 
 ## Puesta en marcha
@@ -87,9 +87,11 @@ El dump crea la base `Car_2` y la deja poblada. Se importa de una sola pasada y 
 | `GAMES-FEATURES`  |    25 | Características, ligadas a un juego por `id-game-car` |
 | `CAR`             |    15 | Catálogo de autos                                     |
 | `GAME-CARS`       |    15 | Relación N:M `games` ↔ `CAR` con atributos por juego  |
+| `USER`            |     3 | Usuarios de ejemplo                                   |
+| `USER-GAMES`      |     4 | Juegos que tiene cada usuario en su biblioteca        |
 | `estante` (vista) |     5 | JOIN `games` ⋈ `GAME_CATEGORIES` para las tarjetas    |
 
-La API también administra `CAR` y `GAME-CARS`: el catálogo de autos tiene su propio CRUD y la relación N:M se maneja desde los endpoints de `games`. Las tablas `USER` y `USER-GAMES` siguen en el dump sin recurso propio.
+Todas las tablas del diseño original quedan pobladas. La API administra `CAR` y `GAME-CARS`: el catálogo de autos tiene su propio CRUD y la relación N:M se maneja desde los endpoints de `games`. `USER` y `USER-GAMES` no tienen recurso propio todavía; se conservan con datos de ejemplo.
 
 El borrado es **lógico**: `DELETE` guarda `Deleted-at = NOW()` y `PATCH .../restaurar` lo vuelve a `NULL`. Las tablas `games`, `GAME_CATEGORIES`, `TRACKS` y `GAMES-FEATURES` no usan `AUTO_INCREMENT`: su id se calcula con `MAX(columna) + 1` dentro de la misma transacción del `INSERT`. `CAR` y `GAME-CARS` sí usan `AUTO_INCREMENT`, así que su llave la genera MariaDB.
 
@@ -112,11 +114,11 @@ Cada recurso expone el mismo esquema (salvo `features`, sin búsquedas, y `estan
 | Recurso           | Tabla             | Busca por nombre | Busca por texto secundario |
 | ----------------- | ----------------- | ---------------- | -------------------------- |
 | `/api/games`      | `games`           | `Title`          | `Desc`                     |
-| `/api/categories` | `GAME_CATEGORIES` | `Name`           | —                          |
+| `/api/categories` | `GAME_CATEGORIES` | `Name`           | -                          |
 | `/api/tracks`     | `TRACKS`          | `Track-name`     | `Location`                 |
-| `/api/features`   | `GAMES-FEATURES`  | —                | —                          |
+| `/api/features`   | `GAMES-FEATURES`  | -                | -                          |
 | `/api/cars`       | `CAR`             | `Car-name`       | `Manufacturer`             |
-| `/api/estante`    | vista `estante`   | —                | —                          |
+| `/api/estante`    | vista `estante`   | -                | -                          |
 
 En `cars` el segundo criterio es el fabricante y se consulta con `GET /api/cars/buscar/fabricante?q=`; en `tracks` se usa `GET /api/tracks/buscar/descripcion?q=`.
 
@@ -131,6 +133,10 @@ En `cars` el segundo criterio es el fabricante y se consulta con `GET /api/cars/
 | DELETE | `/api/games/:id/cars/:carId` | Desvincula (borrado lógico) un auto del juego      |
 
 `POST` y `PUT` de `/api/games` aceptan los arreglos opcionales `tracks`, `features` y `cars`. Se guardan dentro de la misma transacción que el juego; en el `PUT`, las relaciones activas que no vienen en el body se dan de baja lógica. `cars` acepta ids (`[1, 2]`) o registros con atributos de `GAME-CARS` (`[{"Car-id": 1, "max-speed": 300, "Rarity": "Rara"}]`). Las respuestas de `GET /api/games` y `GET /api/games/:id` incluyen `tracks`, `features` y `cars`.
+
+### Datos por body
+
+Las altas y las ediciones (`POST` y `PUT`) reciben los datos en el cuerpo de la petición (`body`) como JSON con `Content-Type: application/json`. La URL solo lleva el identificador del recurso (`/:id`) y los `GET` de búsqueda usan `?q=` para el texto. No se crean ni se actualizan registros con parámetros de consulta.
 
 ### Códigos de respuesta
 
@@ -215,21 +221,25 @@ Con la API corriendo y la base recién importada:
 bash pruebas/pruebas-api.sh
 ```
 
-El script recorre los seis recursos y comprueba códigos HTTP, búsquedas, borrado lógico, restauración, relaciones anidadas y la N:M `games` ↔ `CAR` (64 comprobaciones). Con la misma base se regeneran las capturas:
+El script recorre los seis recursos y comprueba códigos HTTP, búsquedas, borrado lógico, restauración, relaciones anidadas y la N:M `games` ↔ `CAR` (64 comprobaciones).
+
+Las capturas de `evidencias/` son de la ventana completa de Konsole y se tomaron con Spectacle mientras la API respondía. Para regenerarlas en una sesión de KDE:
 
 ```bash
-SALIDA=/tmp/capturas bash pruebas/capturas.sh
-python3 pruebas/render_evidencias.py /tmp/capturas evidencias
+bash pruebas/evidencias.sh        # todas las secciones
+bash pruebas/evidencias.sh 2      # solo una sección
 ```
 
-Las imágenes de `evidencias/` muestran respuestas reales de la API:
+El script abre Konsole, ejecuta `pruebas/capturas.sh` contra la API y guarda la imagen en `evidencias/`. Necesita `konsole`, `spectacle`, `jq` y `curl`.
 
-1. `evidencia-1-api-games.png` — estado del servicio y catálogo `games`.
-2. `evidencia-2-crud-games.png` — POST, PUT, DELETE y PATCH sobre `games`.
-3. `evidencia-3-crud-categories.png` — CRUD del catálogo `categories`.
-4. `evidencia-4-crud-tracks-features.png` — CRUD de `tracks` y `features`.
-5. `evidencia-5-vista-estante-validaciones.png` — vista `estante` y respuestas 400/404.
-6. `evidencia-6-cars-nm.png` — CRUD de `cars` y relación N:M `games` ↔ `CAR`.
-7. `evidencia-7-typescript-typeorm.png` — compilación de TypeScript y módulos del proyecto.
+Las imágenes muestran las respuestas reales del API:
+
+1. `evidencia-1-api-games.png`: estado del servicio y catálogo `games`.
+2. `evidencia-2-crud-games.png`: POST, PUT, DELETE y PATCH sobre `games`, con los datos en el body.
+3. `evidencia-3-crud-categories.png`: CRUD del catálogo `categories`.
+4. `evidencia-4-crud-tracks-features.png`: CRUD de `tracks` y `features`.
+5. `evidencia-5-vista-estante-validaciones.png`: vista `estante` y respuestas 400/404.
+6. `evidencia-6-cars-nm.png`: CRUD de `cars` y relación N:M `games` ↔ `CAR`.
+7. `evidencia-7-typescript-typeorm.png`: compilación de TypeScript y módulos del proyecto.
 
 `evidencias/resumen-pruebas.txt` resume la importación del dump y las pruebas ejecutadas.

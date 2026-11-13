@@ -1,0 +1,19 @@
+<h1>Catálogo de videojuegos</h1>
+
+@if (cargando()) {
+  <p>Cargando videojuegos...</p>
+}
+
+@if (error()) {
+  <p>{{ error() }}</p>
+}
+
+@if (!cargando() && !error()) {
+  <h2>Videojuegos encontrados: {{ juegos().length }}</h2>
+  @for (juego of juegos(); track juego.game_id) {
+    <hr />
+    <h3>{{ juego.Title }}</h3>
+    <p><strong>Descripción:</strong> {{ juego.Desc_resumen }}</p>
+    <p><strong>Categoría:</strong> {{ juego.Categoria }}</p>
+  }
+}

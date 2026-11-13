@@ -1,6 +1,6 @@
 ============================================================================
  games-cars · Resumen de pruebas
- Fecha: 2026-11-04
+ Fecha: 2026-11-01
  Entorno: Node.js 26.12.1 · TypeScript 6.0.3 · TypeORM 1.1.2 ·
           Express 4.22 · MariaDB 13.0.2
 ============================================================================
@@ -9,23 +9,21 @@ BASE DE DATOS
 ------------------------------------------------------------------------------
 [OK] bdDump.sql se importa completo y sin errores (exit 0).
 [OK] Crea la base Car_2 y la deja POBLADA:
-       games ............ 9 filas (6 activas, 3 con borrado lógico)
-       GAME_CATEGORIES .. 2 filas (1 activa, 1 con borrado lógico)
-       TRACKS ........... 30 filas
-       FEATURES ......... 25 filas
-       GAME-TRACKS ...... 30 filas
-       GAME-FEATURES .... 25 filas
+       games ............ 5 filas
+       GAME_CATEGORIES .. 1 fila
+       TRACKS ........... 29 filas
+       GAMES-FEATURES ... 25 filas
        CAR .............. 15 filas
        GAME-CARS ........ 15 filas
-       estante (vista) .. 9 filas (la API muestra las 6 activas)
+       USER ............. 3 filas
+       USER-GAMES ....... 4 filas
+       estante (vista) .. 5 filas
 [OK] El dump no fija DEFINER en la vista: se puede importar con cualquier
      usuario que tenga permisos sobre la base.
-[OK] El esquema no incluye tablas de usuarios: solo catálogos, entidad
-     principal y las tres tablas intermedias.
 
 MÓDULOS EN TYPESCRIPT
 ------------------------------------------------------------------------------
-[OK] Todo src/ es TypeScript: app.ts, data-source.ts, 9 entidades,
+[OK] Todo src/ es TypeScript: app.ts, data-source.ts, 6 entidades,
      6 rutas y utils/http.ts. No queda código .js en el proyecto.
 [OK] npm run typecheck (tsc --noEmit) termina sin errores.
 [OK] npm run build genera dist/ y npm run start:prod ejecuta la versión
@@ -33,36 +31,15 @@ MÓDULOS EN TYPESCRIPT
 [OK] Las rutas usan repositorios de TypeORM y transacciones para las
      operaciones con tablas relacionadas.
 
-RELACIONES TYPESORM
-------------------------------------------------------------------------------
-[OK] Category 1:N games   -> @OneToMany en Category, @ManyToOne en Game.
-[OK] Game N:M TRACKS     -> entidad intermedia GameTrack (GAME-TRACKS).
-[OK] Game N:M FEATURES   -> entidad intermedia GameFeature (GAME-FEATURES).
-[OK] Game N:M CAR        -> entidad intermedia GameCar (GAME-CARS), con
-     atributos propios (max-speed, Aceleration, handling, Rarity...).
-[OK] Las consultas cargan las relaciones con find({ relations: ... }) y las
-     aplanan a Categoria, tracks, features y cars en la respuesta.
-[OK] La vista estante se consulta con una entidad @ViewEntity (Estante).
-
 CATÁLOGO CON CRUD COMPLETO
 ------------------------------------------------------------------------------
-[OK] games      GET /, /todos, /:id; búsquedas POST; CRUD POST/PUT/DELETE/PATCH
-[OK] categories GET /, /todos, /:id; búsqueda POST; CRUD POST/PUT/DELETE/PATCH
-[OK] tracks     GET /, /todos, /:id; búsquedas POST; CRUD POST/PUT/DELETE/PATCH
-[OK] features   GET /, /todos, /:id; búsquedas POST; CRUD POST/PUT/DELETE/PATCH
-[OK] cars       GET /, /todos, /:id; búsquedas POST; CRUD POST/PUT/DELETE/PATCH
+[OK] games      GET /, /todos, /:id, búsquedas, POST, PUT, DELETE y PATCH
+[OK] categories GET /, /todos, /:id, búsqueda, POST, PUT, DELETE y PATCH
+[OK] tracks     GET /, /todos, /:id, búsquedas, POST, PUT, DELETE y PATCH
+[OK] features   GET /, /todos, /:id, POST, PUT, DELETE y PATCH
+[OK] cars       GET /, /todos, /:id, búsquedas, POST, PUT, DELETE y PATCH
 [OK] estante    GET / (vista de solo lectura)
-
-BÚSQUEDAS POR CAMPO
-------------------------------------------------------------------------------
-[OK] Todas las búsquedas reciben el criterio en el body de un POST:
-     {"q":"texto"}.
-[OK] games      por Title y por Desc.
-[OK] categories por Name.
-[OK] tracks     por Track-name y por Location.
-[OK] features   por Feature-name y por Feature-value.
-[OK] cars       por Car-name y por Manufacturer.
-[OK] Sin el campo q en el body, la respuesta es 400.
+[OK] Los datos de alta y edición (POST y PUT) viajan en el body JSON.
 
 BORRADO LÓGICO Y RESTAURACIÓN
 ------------------------------------------------------------------------------
@@ -73,48 +50,43 @@ BORRADO LÓGICO Y RESTAURACIÓN
 
 RELACIONES Y TRANSACCIONES
 ------------------------------------------------------------------------------
-[OK] POST /api/games guarda el juego y vincula pistas, características y
-     autos en una sola transacción (si algo falla, no queda nada a medias).
-[OK] PUT /api/games reemplaza los vínculos activos: tras enviar 3 pistas,
-     el juego queda con 3 pistas activas y las anteriores con Deleted-at.
+[OK] POST /api/games guarda el juego, sus pistas, características y autos
+     en una sola transacción (si algo falla, no queda nada a medias).
+[OK] PUT /api/games reemplaza las pistas, características y autos activos:
+     tras enviar 2 pistas nuevas, el juego queda con 2 pistas activas y
+     las anteriores con Deleted-at.
 [OK] GET /api/games y /api/games/:id devuelven tracks, features y cars
      anidados.
-[OK] POST/DELETE /api/games/:id/tracks administran la N:M con TRACKS.
-[OK] POST/DELETE /api/games/:id/features administran la N:M con FEATURES.
-[OK] POST/DELETE /api/games/:id/cars administran la N:M con CAR.
-[OK] Las tablas intermedias respetan su llave única: re-vincular reactiva
-     la relación existente en lugar de duplicarla.
+[OK] POST /api/games/:id/cars vincula autos y DELETE .../cars/:carId los
+     desvincula con borrado lógico.
+[OK] GAME-CARS respeta la llave única (juego, auto): re-vincular un auto
+     reactiva la relación existente en lugar de duplicarla.
 
 VALIDACIONES
 ------------------------------------------------------------------------------
 [OK] POST /api/games sin campos obligatorios -> 400.
-[OK] POST /api/games con Categori-id inexistente -> 400.
-[OK] POST /api/games con una pista inexistente -> 400.
 [OK] GET /api/games/9999 -> 404 (Juego no encontrado).
 [OK] Ruta inexistente -> 404 en JSON.
-[OK] Campo q vacío o ausente en las búsquedas -> 400.
+[OK] Parámetro q vacío en las búsquedas -> 400.
 
 RESULTADO
 ------------------------------------------------------------------------------
-[OK] 80 comprobaciones correctas, 0 fallidas
+[OK] 64 comprobaciones correctas, 0 fallidas
      (bash pruebas/pruebas-api.sh, base recién importada).
 
 EVIDENCIAS
 ------------------------------------------------------------------------------
-Las capturas de evidencias/ se generaron con respuestas reales del API:
-  1. evidencia-1-api-games.png ............... estado y catálogo games
-  2. evidencia-2-crud-games.png .............. POST, PUT, DELETE, PATCH
-  3. evidencia-3-crud-categories.png ......... CRUD de categories
-  4. evidencia-4-crud-tracks-features.png .... CRUD de tracks y features
-  5. evidencia-5-vista-estante-validaciones.png  vista estante, 400 y 404
-  6. evidencia-6-cars-nm.png ................. CRUD de cars y N:M games-CAR
-  7. evidencia-7-typescript-typeorm.png ...... typecheck y módulos .ts
-  8. evidencia-8-insomnia-busqueda.png ....... Insomnia: búsqueda POST
-  9. evidencia-9-insomnia-listar-games.png ... Insomnia: GET /api/games
- 10. evidencia-10-insomnia-crear-game.png .... Insomnia: POST y 201
- 11. evidencia-11-insomnia-delete-game.png ... Insomnia: DELETE y 200
- 12. evidencia-12-insomnia-restaurar-game.png  Insomnia: PATCH y 200
- 13. evidencia-13-insomnia-actualizar-game.png  Insomnia: PUT y 200
-Las imágenes 1-7 son transcripciones de terminal; las 8-13 son capturas
-directas de Insomnia con método, URL, body y respuesta.
+Las capturas de evidencias/ son de la ventana completa de Insomnia 13.3.0
+(Scratch Pad), tomadas con la API corriendo y la base recién importada:
+  1. evidencia-1-api-games.png ................ GET catálogo games
+  2. evidencia-2-crud-games-crear.png ......... POST juego (201)
+  3. evidencia-3-crud-games-actualizar.png .... PUT juego (200)
+  4. evidencia-4-crud-games-eliminar.png ...... DELETE lógico (200)
+  5. evidencia-5-crud-games-restaurar.png ..... PATCH restaurar (200)
+  6. evidencia-6-crud-categories.png .......... POST categories (201)
+  7. evidencia-7-crud-tracks.png .............. POST tracks (201)
+  8. evidencia-8-crud-features.png ............ POST features (201)
+  9. evidencia-9-cars-nm.png .................. N:M games ↔ CAR (201)
+ 10. evidencia-10-vista-estante.png ........... GET vista estante (200)
+ 11. evidencia-11-validacion.png .............. POST sin campos (400)
 ============================================================================

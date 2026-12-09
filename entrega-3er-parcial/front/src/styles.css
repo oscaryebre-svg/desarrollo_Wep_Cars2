@@ -1,0 +1,16 @@
+body { font-family: system-ui, sans-serif; max-width: 72rem; margin: auto; padding: 1rem; color: #182735; }
+nav, fieldset { display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; }
+nav { border-bottom: 1px solid #9ab; padding-bottom: .75rem; }
+nav a { color: #165586; }
+nav .actual { font-weight: bold; }
+fieldset { border: 1px solid #abc; padding: 1rem; }
+fieldset fieldset, .enlace { width: 100%; }
+.enlace { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+label { display: grid; gap: .25rem; }
+input, select, textarea, button { padding: .4rem; font: inherit; }
+button { cursor: pointer; }
+table { border-collapse: collapse; display: block; overflow-x: auto; }
+th, td { border-bottom: 1px solid #ccd; text-align: left; padding: .5rem; }
+article { border-top: 1px solid #abc; padding-bottom: 1rem; }
+[role="alert"], small { color: #8a241e; }
+.ng-invalid.ng-touched:not(form):not(fieldset) { outline: 1px solid #8a241e; }

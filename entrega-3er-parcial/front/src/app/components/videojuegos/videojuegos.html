@@ -1,0 +1,64 @@
+<h2>Videojuegos</h2>
+<form [formGroup]="formulario" (ngSubmit)="guardar()">
+  <fieldset [disabled]="ocupado()">
+    <legend>{{ editando() === null ? 'Nuevo videojuego' : 'Editar videojuego' }}</legend>
+    @for (campo of camposTexto; track campo.clave) {
+      <label>{{ campo.etiqueta }} * <input [formControlName]="campo.clave" [maxlength]="campo.longitud"></label>
+    }
+    <label>Fecha de lanzamiento * <input type="date" formControlName="Relace_date"></label>
+    <label>Precio * <input type="number" formControlName="Price" min="0" step="1"></label>
+    <label>Descripción <textarea formControlName="Desc" maxlength="500"></textarea></label>
+    <label>Categoría
+      <select formControlName="Categori-id">
+        <option [ngValue]="null">Sin categoría</option>
+        @for (cat of categorias(); track cat['Categori-id']) {
+          <option [ngValue]="cat['Categori-id']" [disabled]="!!cat['Deleted-at']">{{ cat['Name'] }}{{ cat['Deleted-at'] ? ' (inactiva)' : '' }}</option>
+        }
+      </select>
+    </label>
+    <fieldset formArrayName="autos">
+      <legend>Autos del videojuego</legend>
+      @for (fila of enlaces.controls; track fila; let i = $index) {
+        <div [formGroupName]="i" class="enlace">
+          <label>Auto *
+            <select formControlName="Car-id">
+              <option [ngValue]="null">Selecciona un auto</option>
+              @for (auto of autos(); track auto['Car-id']) {
+                <option [ngValue]="auto['Car-id']" [disabled]="!!auto['Deleted-at']">{{ auto['Car-name'] }}{{ auto['Deleted-at'] ? ' (inactivo)' : '' }}</option>
+              }
+            </select>
+          </label>
+          <label>Velocidad máxima <input type="number" step="0.01" formControlName="max-speed"></label>
+          <label>Aceleración <input type="number" step="0.01" formControlName="Aceleration"></label>
+          <label>Manejo <input type="number" step="0.01" formControlName="handling"></label>
+          <label>Rareza <input formControlName="Rarity" maxlength="50"></label>
+          <label><input type="checkbox" formControlName="Unlockable"> Desbloqueable</label>
+          <button type="button" (click)="enlaces.removeAt(i)">Quitar auto</button>
+        </div>
+      }
+      <button type="button" (click)="agregarAuto()">Agregar auto</button>
+    </fieldset>
+    <button>Guardar</button>
+    @if (editando() !== null) { <button type="button" (click)="cancelar()">Cancelar</button> }
+  </fieldset>
+</form>
+<p role="status">{{ mensaje() }}</p>
+@if (error()) { <p role="alert">{{ error() }}</p> }
+@for (juego of juegos(); track juego['id-game-car']) {
+  <article>
+    <h3>{{ juego.Title }}</h3>
+    <p>{{ juego['Deleted-at'] ? 'Inactivo' : 'Activo' }} · {{ juego.Categoria ?? 'Sin categoría' }} · {{ juego.Platform }} · {{ juego.Game_mode }}</p>
+    <p>{{ juego.Desc }}</p>
+    <p>Lanzamiento: {{ juego.Relace_date }} · Precio: {{ juego.Price }} · Clasificación: {{ juego.Rating }}</p>
+    <p>Desarrollador: {{ juego.Developer }} · Editor: {{ juego.Publisher }}</p>
+    <ul>
+      @for (enlace of juego.autos; track enlace['Car-id']) {
+        <li>{{ enlace.auto['Car-name'] }}{{ enlace.auto['Deleted-at'] ? ' (inactivo)' : '' }} · Velocidad: {{ enlace['max-speed'] ?? '—' }}
+          · Aceleración: {{ enlace.Aceleration ?? '—' }} · Manejo: {{ enlace.handling ?? '—' }}
+          · Rareza: {{ enlace.Rarity || '—' }} · Desbloqueable: {{ enlace.Unlockable ? 'Sí' : 'No' }}</li>
+      } @empty { <li>Sin autos asociados</li> }
+    </ul>
+    <button [disabled]="ocupado()" (click)="editar(juego)">Editar</button>
+    <button [disabled]="ocupado()" (click)="cambiarEstado(juego)">{{ juego['Deleted-at'] ? 'Reactivar' : 'Desactivar' }}</button>
+  </article>
+} @empty { <p>{{ ocupado() ? 'Cargando…' : 'Sin videojuegos' }}</p> }

@@ -1,0 +1,49 @@
+<h2>{{ titulo }}</h2>
+<form [formGroup]="formulario" (ngSubmit)="guardar()">
+  <fieldset [disabled]="ocupado()">
+    <legend>{{ editando() === null ? 'Nuevo registro' : 'Editar registro' }}</legend>
+    @for (campo of campos; track campo.clave) {
+      <label>{{ campo.etiqueta }}{{ campo.obligatorio ? ' *' : '' }}
+        @if (campo.tipo === 'juego') {
+          <select [formControlName]="campo.clave">
+            <option [ngValue]="null">Sin juego</option>
+            @for (juego of juegos(); track juego['id-game-car']) {
+              <option [ngValue]="juego['id-game-car']" [disabled]="!!juego['Deleted-at']">
+                {{ juego.Title }}{{ juego['Deleted-at'] ? ' (inactivo)' : '' }}
+              </option>
+            }
+          </select>
+        } @else if (campo.tipo === 'number') {
+          <input type="number" [formControlName]="campo.clave" min="0" step="1">
+        } @else {
+          <input [formControlName]="campo.clave" [attr.maxlength]="campo.longitud">
+        }
+        @if (formulario.controls[campo.clave].invalid && formulario.controls[campo.clave].touched) {
+          <small>Revisa el valor de {{ campo.etiqueta }}.</small>
+        }
+      </label>
+    }
+    <button>Guardar</button>
+    @if (editando() !== null) { <button type="button" (click)="cancelar()">Cancelar</button> }
+  </fieldset>
+</form>
+<p role="status">{{ mensaje() }}</p>
+@if (error()) { <p role="alert">{{ error() }}</p> }
+<table>
+  <thead><tr>
+    @for (campo of campos; track campo.clave) { <th>{{ campo.etiqueta }}</th> }
+    <th>Estado</th><th>Acciones</th>
+  </tr></thead>
+  <tbody>
+    @for (fila of filas(); track fila[llave]) {
+      <tr>
+        @for (campo of campos; track campo.clave) {
+          <td>{{ campo.tipo === 'juego' ? nombreJuego(fila[campo.clave]) : (fila[campo.clave] ?? '—') }}</td>
+        }
+        <td>{{ fila['Deleted-at'] ? 'Inactivo' : 'Activo' }}</td>
+        <td><button [disabled]="ocupado()" (click)="editar(fila)">Editar</button>
+          <button [disabled]="ocupado()" (click)="cambiarEstado(fila)">{{ fila['Deleted-at'] ? 'Reactivar' : 'Desactivar' }}</button></td>
+      </tr>
+    } @empty { <tr><td [attr.colspan]="campos.length + 2">{{ ocupado() ? 'Cargando…' : 'Sin registros' }}</td></tr> }
+  </tbody>
+</table>

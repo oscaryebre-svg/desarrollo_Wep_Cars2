@@ -29,6 +29,7 @@
 </form>
 <p role="status">{{ mensaje() }}</p>
 @if (error()) { <p role="alert">{{ error() }}</p> }
+<div class="tabla-wrap">
 <table>
   <thead><tr>
     @for (campo of campos; track campo.clave) { <th>{{ campo.etiqueta }}</th> }
@@ -40,10 +41,11 @@
         @for (campo of campos; track campo.clave) {
           <td>{{ campo.tipo === 'juego' ? nombreJuego(fila[campo.clave]) : (fila[campo.clave] ?? '—') }}</td>
         }
-        <td>{{ fila['Deleted-at'] ? 'Inactivo' : 'Activo' }}</td>
+        <td><span class="badge" [class.badge-inactivo]="!!fila['Deleted-at']">{{ fila['Deleted-at'] ? 'Inactivo' : 'Activo' }}</span></td>
         <td><button [disabled]="ocupado()" (click)="editar(fila)">Editar</button>
-          <button [disabled]="ocupado()" (click)="cambiarEstado(fila)">{{ fila['Deleted-at'] ? 'Reactivar' : 'Desactivar' }}</button></td>
+          <button class="btn-peligro" [disabled]="ocupado()" (click)="cambiarEstado(fila)">{{ fila['Deleted-at'] ? 'Reactivar' : 'Desactivar' }}</button></td>
       </tr>
     } @empty { <tr><td [attr.colspan]="campos.length + 2">{{ ocupado() ? 'Cargando…' : 'Sin registros' }}</td></tr> }
   </tbody>
 </table>
+</div>

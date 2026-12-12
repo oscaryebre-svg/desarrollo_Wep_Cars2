@@ -1,14 +1,37 @@
+<p class="antetitulo">Administrador del catálogo</p>
 <h2>Videojuegos</h2>
+<p>Crea y edita videojuegos de carreras con sus autos. Los campos con * son obligatorios.</p>
+<section class="herramientas" aria-label="Buscar y filtrar videojuegos">
+  <label>Buscar por título o descripción
+    <input type="search" #consulta [value]="busqueda()" (input)="busqueda.set(consulta.value)" placeholder="Ej. Forza">
+  </label>
+  <label>Filtrar por categoría
+    <select #filtro [value]="categoriaFiltro()" (change)="categoriaFiltro.set(filtro.value)">
+      <option value="">Todas</option>
+      @for (cat of categorias(); track cat['Categori-id']) {
+        <option [value]="cat['Categori-id']">{{ cat['Name'] }}</option>
+      }
+    </select>
+  </label>
+  <div role="group" aria-label="Vista del catálogo">
+    <button type="button" [attr.aria-pressed]="vista() === 'tarjetas'" (click)="vista.set('tarjetas')">Tarjetas</button>
+    <button type="button" [attr.aria-pressed]="vista() === 'tabla'" (click)="vista.set('tabla')">Tabla</button>
+  </div>
+</section>
+<p role="status">{{ mensaje() }}</p>
+@if (error()) { <p role="alert">{{ error() }}</p> }
+<div class="paneles">
 <form [formGroup]="formulario" (ngSubmit)="guardar()">
   <fieldset [disabled]="ocupado()">
     <legend>{{ editando() === null ? 'Nuevo videojuego' : 'Editar videojuego' }}</legend>
+    <label class="ancho">Título * <input formControlName="Title" maxlength="250" required></label>
+    <label class="ancho">Descripción <textarea formControlName="Desc" maxlength="500" rows="3"></textarea></label>
+    <label>Fecha de lanzamiento * <input type="date" formControlName="Relace_date" required></label>
+    <label>Precio * <input type="number" formControlName="Price" min="0" step="1" required></label>
     @for (campo of camposTexto; track campo.clave) {
-      <label>{{ campo.etiqueta }} * <input [formControlName]="campo.clave" [maxlength]="campo.longitud"></label>
+      <label>{{ campo.etiqueta }} * <input [formControlName]="campo.clave" [maxlength]="campo.longitud" required></label>
     }
-    <label>Fecha de lanzamiento * <input type="date" formControlName="Relace_date"></label>
-    <label>Precio * <input type="number" formControlName="Price" min="0" step="1"></label>
-    <label>Descripción <textarea formControlName="Desc" maxlength="500"></textarea></label>
-    <label>Categoría
+    <label class="ancho">Categoría
       <select formControlName="Categori-id">
         <option [ngValue]="null">Sin categoría</option>
         @for (cat of categorias(); track cat['Categori-id']) {
@@ -38,16 +61,20 @@
       }
       <button type="button" (click)="agregarAuto()">Agregar auto</button>
     </fieldset>
-    <button>Guardar</button>
+    <button>{{ editando() === null ? 'Guardar' : 'Guardar cambios' }}</button>
     @if (editando() !== null) { <button type="button" (click)="cancelar()">Cancelar</button> }
   </fieldset>
 </form>
-<p role="status">{{ mensaje() }}</p>
-@if (error()) { <p role="alert">{{ error() }}</p> }
-@for (juego of juegos(); track juego['id-game-car']) {
-  <article>
+<section aria-label="Resultados">
+<h3>Catálogo · {{ juegosVisibles().length }} resultados</h3>
+@if (!juegosVisibles().length) {
+  <p>{{ ocupado() ? 'Cargando…' : 'No hay juegos que coincidan con la selección.' }}</p>
+} @else if (vista() === 'tarjetas') {
+<div class="rejilla-juegos">
+@for (juego of juegosVisibles(); track juego['id-game-car']) {
+  <article class="tarjeta-juego">
     <h3>{{ juego.Title }}</h3>
-    <p>{{ juego['Deleted-at'] ? 'Inactivo' : 'Activo' }} · {{ juego.Categoria ?? 'Sin categoría' }} · {{ juego.Platform }} · {{ juego.Game_mode }}</p>
+    <p><span class="badge" [class.badge-inactivo]="!!juego['Deleted-at']">{{ juego['Deleted-at'] ? 'Inactivo' : 'Activo' }}</span> · {{ juego.Categoria ?? 'Sin categoría' }} · {{ juego.Platform }} · {{ juego.Game_mode }}</p>
     <p>{{ juego.Desc }}</p>
     <p>Lanzamiento: {{ juego.Relace_date }} · Precio: {{ juego.Price }} · Clasificación: {{ juego.Rating }}</p>
     <p>Desarrollador: {{ juego.Developer }} · Editor: {{ juego.Publisher }}</p>
@@ -58,7 +85,34 @@
           · Rareza: {{ enlace.Rarity || '—' }} · Desbloqueable: {{ enlace.Unlockable ? 'Sí' : 'No' }}</li>
       } @empty { <li>Sin autos asociados</li> }
     </ul>
-    <button [disabled]="ocupado()" (click)="editar(juego)">Editar</button>
-    <button [disabled]="ocupado()" (click)="cambiarEstado(juego)">{{ juego['Deleted-at'] ? 'Reactivar' : 'Desactivar' }}</button>
+    <ng-container *ngTemplateOutlet="acciones; context: { $implicit: juego }" />
   </article>
-} @empty { <p>{{ ocupado() ? 'Cargando…' : 'Sin videojuegos' }}</p> }
+}
+</div>
+} @else {
+  <div class="tabla-wrap" tabindex="0" role="region" aria-label="Videojuegos en tabla">
+    <table>
+      <thead><tr><th>Título</th><th>Categoría</th><th>Plataforma</th><th>Autos</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody>
+        @for (juego of juegosVisibles(); track juego['id-game-car']) {
+          <tr>
+            <th scope="row">{{ juego.Title }}</th><td>{{ juego.Categoria ?? 'Sin categoría' }}</td><td>{{ juego.Platform }}</td>
+            <td>@for (enlace of juego.autos; track enlace['Car-id']; let ultimo = $last) {
+              {{ enlace.auto['Car-name'] }}{{ ultimo ? '' : ', ' }}
+            } @empty { Sin autos }</td>
+            <td><span class="badge" [class.badge-inactivo]="!!juego['Deleted-at']">{{ juego['Deleted-at'] ? 'Inactivo' : 'Activo' }}</span></td>
+            <td><ng-container *ngTemplateOutlet="acciones; context: { $implicit: juego }" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+</section>
+</div>
+<ng-template #acciones let-juego>
+  <div class="acciones">
+    <button [disabled]="ocupado()" (click)="editar(juego)">Editar</button>
+    <button [class.btn-peligro]="!juego['Deleted-at']" [disabled]="ocupado()" (click)="cambiarEstado(juego)">{{ juego['Deleted-at'] ? 'Reactivar' : 'Desactivar' }}</button>
+  </div>
+</ng-template>

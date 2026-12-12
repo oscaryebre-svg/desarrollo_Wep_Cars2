@@ -5,15 +5,19 @@
 }
 
 @if (error()) {
-  <p>{{ error() }}</p>
+  <p role="alert">{{ error() }}</p>
 }
 
 @if (!cargando() && !error()) {
   <h2>Videojuegos encontrados: {{ juegos().length }}</h2>
+  <div class="rejilla-estante">
   @for (juego of juegos(); track juego.game_id) {
-    <hr />
-    <h3>{{ juego.Title }}</h3>
-    <p><strong>Descripción:</strong> {{ juego.Desc_resumen }}</p>
-    <p><strong>Categoría:</strong> {{ juego.Categoria }}</p>
+    <article class="tarjeta-estante">
+      @if (juego.Image_portada) { <img [src]="juego.Image_portada" alt="" loading="lazy"> }
+      <span class="badge">{{ juego.Categoria ?? 'Sin categoría' }}</span>
+      <h3>{{ juego.Title }}</h3>
+      <p>{{ juego.Desc_resumen }}</p>
+    </article>
   }
+  </div>
 }

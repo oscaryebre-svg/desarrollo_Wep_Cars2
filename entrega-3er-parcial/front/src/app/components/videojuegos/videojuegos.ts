@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { AutosService } from '../../services/autos';
@@ -10,8 +11,9 @@ import { PaginaCrud } from '../pagina-crud';
 const requerido = [Validators.required, Validators.pattern(/\S/)];
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, NgTemplateOutlet],
   templateUrl: './videojuegos.html',
+  styleUrl: './videojuegos.css',
 })
 export class Videojuegos extends PaginaCrud implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -21,8 +23,18 @@ export class Videojuegos extends PaginaCrud implements OnInit {
   readonly juegos = signal<Juego[]>([]);
   readonly categorias = signal<FilaCatalogo[]>([]);
   readonly autos = signal<FilaCatalogo[]>([]);
+  readonly busqueda = signal('');
+  readonly categoriaFiltro = signal('');
+  readonly vista = signal<'tarjetas' | 'tabla'>('tarjetas');
+  readonly juegosVisibles = computed(() => {
+    const texto = this.busqueda().trim().toLocaleLowerCase('es');
+    const categoria = this.categoriaFiltro();
+    return this.juegos().filter(juego =>
+      (!categoria || String(juego['Categori-id']) === categoria) &&
+      `${juego.Title} ${juego.Desc ?? ''}`.toLocaleLowerCase('es').includes(texto)
+    );
+  });
   readonly camposTexto = [
-    { clave: 'Title', etiqueta: 'Título', longitud: 250 },
     { clave: 'Developer', etiqueta: 'Desarrollador', longitud: 250 },
     { clave: 'Publisher', etiqueta: 'Editor', longitud: 250 },
     { clave: 'Rating', etiqueta: 'Clasificación', longitud: 50 },

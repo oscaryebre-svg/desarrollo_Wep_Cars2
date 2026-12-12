@@ -1,6 +1,7 @@
 # Games Cars · Frontend
 
 Integrante identificado en el repositorio: **oscaryebre-svg** (cuenta de GitHub).
+Investigación y propuesta de interfaz: **Josue Eder Coyotzi Jiménez y equipo**, según el crédito del prototipo.
 
 ## Instalar y ejecutar
 
@@ -20,6 +21,7 @@ Abre `http://localhost:4200/`. La ruta inicial redirige a Videojuegos. Usa los e
 3. Edita ese videojuego. Comprueba que se carguen la categoría, el auto y los atributos. Prueba **Cancelar** y luego guarda un cambio de precio o velocidad.
 4. Desactiva el juego y comprueba que cambia a **Inactivo**. Reactívalo y comprueba el estado **Activo** sin recargar. Repite el cambio de estado en un catálogo.
 5. En **Pistas** o **Características**, selecciona el videojuego por título al crear un registro. En **Estante**, consulta el resumen de los juegos activos.
+6. En **Videojuegos**, busca por título o descripción y filtra por categoría. Cambia entre **Tarjetas** y **Tabla**: ambas vistas muestran la misma selección de la API. Las fichas detallan los atributos de los autos dentro de cada juego.
 
 ## Pruebas de Angular
 

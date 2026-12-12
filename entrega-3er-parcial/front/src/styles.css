@@ -1,16 +1,94 @@
-body { font-family: system-ui, sans-serif; max-width: 72rem; margin: auto; padding: 1rem; color: #182735; }
-nav, fieldset { display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; }
-nav { border-bottom: 1px solid #9ab; padding-bottom: .75rem; }
-nav a { color: #165586; }
-nav .actual { font-weight: bold; }
-fieldset { border: 1px solid #abc; padding: 1rem; }
-fieldset fieldset, .enlace { width: 100%; }
-.enlace { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
-label { display: grid; gap: .25rem; }
-input, select, textarea, button { padding: .4rem; font: inherit; }
-button { cursor: pointer; }
-table { border-collapse: collapse; display: block; overflow-x: auto; }
-th, td { border-bottom: 1px solid #ccd; text-align: left; padding: .5rem; }
-article { border-top: 1px solid #abc; padding-bottom: 1rem; }
-[role="alert"], small { color: #8a241e; }
-.ng-invalid.ng-touched:not(form):not(fieldset) { outline: 1px solid #8a241e; }
+/* GamesCars — estilos globales de la interfaz
+   Idea: reutilizar estas clases en todas las pantallas (videojuegos, categorias,
+   autos, pistas, caracteristicas y estante) para que se vean consistentes.
+   Los colores salen de los que ya tenia el proyecto: texto #182735 y enlace #165586. */
+
+/* 1) Base: fondo suave y contenido centrado a maximo 72rem */
+*, *::before, *::after { box-sizing: border-box; }
+fieldset { min-width: 0; }
+body { font-family: system-ui, sans-serif; margin: 0; background: #eef2f5; color: #182735; }
+main { max-width: 72rem; margin: auto; padding: 1rem; }
+:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+/* 2) Encabezado y menu: la pagina actual se resalta con la clase .actual (routerLinkActive) */
+header { background: linear-gradient(120deg, #0d2739, #165586 70%); color: #fff; padding: 1rem; }
+header h1, header nav, header .subtitulo { max-width: 72rem; margin-inline: auto; }
+header h1 { font-size: 1.5rem; margin-top: 0; margin-bottom: .25rem; }
+header .subtitulo { color: #cfe3f0; margin-top: 0; margin-bottom: .8rem; }
+nav { display: flex; flex-wrap: wrap; gap: .4rem; }
+nav a { color: #dbe9f3; text-decoration: none; padding: .45rem .7rem; border-radius: 8px; }
+nav a:hover { background: rgba(255, 255, 255, .15); color: #fff; }
+nav a.actual { background: #f59e0b; color: #3a2703; font-weight: 700; }
+
+/* 3) Formularios: cada fieldset principal es una tarjeta; etiqueta arriba del campo */
+form > fieldset { background: #fff; border: 1px solid #d6dde3; border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(13, 39, 57, .08); padding: 1.1rem;
+  display: flex; flex-wrap: wrap; gap: .9rem; align-items: end; }
+legend { font-size: 1.15rem; font-weight: 700; padding: 0 .4rem; }
+fieldset fieldset { background: #f8fafb; border: 1px dashed #b9c6d0; border-radius: 10px; }
+label { display: grid; gap: .3rem; font-weight: 600; min-width: 0; }
+input, select, textarea { font: inherit; font-weight: 400; width: 100%; padding: .6rem .7rem;
+  border: 1px solid #aebbc5; border-radius: 9px; background: #fff; color: #182735; }
+input[type="checkbox"] { width: auto; }
+input:hover, select:hover, textarea:hover { border-color: #165586; }
+input:focus, select:focus, textarea:focus { border-color: #165586; outline: 3px solid rgba(22, 85, 134, .25); outline-offset: 1px; }
+.enlace { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; width: 100%; }
+.enlace label { flex: 1 1 11rem; }
+.ng-invalid.ng-touched:not(form):not(fieldset) { border-color: #b3261e; outline: 2px solid #b3261e; }
+small { color: #b3261e; font-weight: 400; }
+
+/* 4) Botones: el que guarda (sin type dentro del form = submit) es el primario */
+button { font: inherit; font-weight: 600; cursor: pointer; padding: .55rem 1rem;
+  border-radius: 9px; border: 1px solid #aebbc5; background: #fff; color: #182735; }
+button:hover:not(:disabled) { border-color: #165586; color: #0e4468; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+form button:not([type]) { background: #165586; border-color: #165586; color: #fff; }
+form button:not([type]):hover:not(:disabled) { background: #0e4468; color: #fff; }
+.btn-peligro { border-color: #e3b4b0; color: #b3261e; }
+.btn-peligro:hover:not(:disabled) { background: #fdeeec; border-color: #b3261e; color: #b3261e; }
+.acciones { display: flex; flex-wrap: wrap; gap: .5rem; border-top: 1px solid #d6dde3; padding-top: .8rem; }
+
+/* 5) Listas y tarjetas: videojuegos y estante se leen como tarjetas, no como texto corrido */
+.tarjeta-juego { background: #fff; border: 1px solid #d6dde3; border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(13, 39, 57, .08); padding: 1.1rem; margin-top: 1rem; }
+.tarjeta-juego h3 { margin: .1rem 0 .4rem; }
+.tarjeta-juego p { margin: .35rem 0; }
+.tarjeta-juego ul { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: .5rem 0; padding: 0; }
+.tarjeta-juego li { background: #f2f5f7; border: 1px solid #d6dde3; border-radius: 999px; padding: .15rem .55rem; font-size: .85rem; }
+.badge { display: inline-block; background: #e6f4ec; color: #137547; font-size: .8rem; font-weight: 700;
+  border-radius: 999px; padding: .12rem .55rem; }
+.badge-inactivo { background: #eceff1; color: #546e7a; }
+.rejilla-estante { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; }
+.tarjeta-estante { background: #fff; border: 1px solid #d6dde3; border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(13, 39, 57, .08); padding: 1.1rem; }
+.tarjeta-estante h3 { margin: .4rem 0; }
+.tarjeta-estante img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
+
+/* 6) Tablas (categorias, autos, pistas, caracteristicas): scroll horizontal contenido */
+.tabla-wrap { background: #fff; border: 1px solid #d6dde3; border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(13, 39, 57, .08); overflow-x: auto; margin-top: 1rem; }
+table { border-collapse: collapse; width: 100%; min-width: 34rem; }
+th, td { border-bottom: 1px solid #d6dde3; text-align: left; padding: .65rem .8rem; }
+thead th { background: #f2f5f7; }
+
+/* 7) Mensajes: exito y error solo ocupan espacio cuando tienen texto */
+p[role="status"]:not(:empty) { background: #e6f4ec; border: 1px solid #a9d8bd; color: #0d5c34;
+  border-radius: 10px; padding: .8rem 1rem; }
+p[role="alert"]:not(:empty) { background: #fdeeec; border: 1px solid #e3b4b0; color: #7c1a14;
+  border-radius: 10px; padding: .8rem 1rem; }
+p[role="status"]:empty, p[role="alert"]:empty { display: none; }
+
+/* 7b) Agregado: transicion suave al pasar el mouse sobre botones, menu y tarjetas */
+button, nav a, input, select, textarea { transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease; }
+.tarjeta-juego, .tarjeta-estante { transition: box-shadow .15s ease, border-color .15s ease; }
+.tarjeta-juego:hover, .tarjeta-estante:hover { border-color: #b9c9d4; box-shadow: 0 10px 30px rgba(13, 39, 57, .14); }
+
+/* 8) Celular: una columna y campos a todo el ancho */
+@media (max-width: 40rem) {
+  form > fieldset { padding: .9rem; }
+  label { flex: 1 1 100%; }
+  header h1 { font-size: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}

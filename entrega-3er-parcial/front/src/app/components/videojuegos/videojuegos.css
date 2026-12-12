@@ -1,0 +1,16 @@
+.antetitulo { margin-bottom: .2rem; color: #165586; font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+h2 { margin: 0; }
+.herramientas { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; padding: 1rem; margin-block: 1rem;
+  background: white; border: 1px solid #d6dde3; border-radius: 14px; }
+.herramientas label:first-child { flex: 1 1 15rem; }
+.herramientas button[aria-pressed="true"] { background: #182735; color: white; }
+.paneles { display: grid; grid-template-columns: minmax(20rem, 24rem) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.paneles section > h3 { margin-top: 0; }
+form > fieldset, .enlace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.ancho, fieldset fieldset { grid-column: 1 / -1; }
+.enlace { background: white; border-radius: 8px; padding: .65rem; margin-bottom: .65rem; }
+.rejilla-juegos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.tarjeta-juego { margin: 0; overflow-wrap: anywhere; }
+.tabla-wrap .acciones { border: none; padding: 0; }
+@media (max-width: 62rem) { .paneles { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 30rem) { form > fieldset, .enlace { grid-template-columns: minmax(0, 1fr); } }

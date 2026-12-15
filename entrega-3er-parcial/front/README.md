@@ -1,6 +1,10 @@
 # Games Cars · Frontend
 
-Integrante identificado en el repositorio: **oscaryebre-svg** (cuenta de GitHub).
+## Integrantes
+
+- Josue Eder Coyotzi Jiménez
+- Oscar Yebre Sanchez Lara
+
 Investigación y propuesta de interfaz: **Josue Eder Coyotzi Jiménez y equipo**, según el crédito del prototipo.
 
 ## Instalar y ejecutar
